@@ -87,9 +87,12 @@ code {
 }
 
 .rhythm-panel .tempo-wrap > .fine-tempo-dial-wrap {
-  position: absolute;
+  clip-path: circle(38px at 50% 50%);
+  height: 90px;
   left: 15px;
+  position: absolute;
   top: 15px;
+  width:90px;
 }
 .rhythm-panel .active {
   background-color: #61dafb;
