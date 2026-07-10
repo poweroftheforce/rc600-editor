@@ -44,6 +44,7 @@ function useRC600MIDI() {
 
         if (rcIn) midiInRef.current = rcIn;
         if (rcOut) midiOutRef.current = rcOut;
+        console.log(`✅ Connected to output: ${rcOut.name}`);
       } catch (error) {
         console.warn("Web MIDI is unavailable or blocked:", error);
       }
@@ -180,7 +181,7 @@ function useRC600MIDI() {
 
     if (!output) return;
     if (typeof output.send !== "function") return;
-    console.log(0xb0 + channel, cc, value);
+    console.log("sendCC", 0xb0 + channel, cc, value);
     output.send([0xb0 + channel, cc, value]);
   }
 

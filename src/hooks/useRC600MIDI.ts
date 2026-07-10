@@ -23,7 +23,6 @@ export function useRC600MIDI() {
     tempo: 120,
     fineTempo: 0,
     variation: 0,
-    /*swing: 0,*/
     level: 100,
     genre: RhythmGenres[0],
     beat: beats[2],
@@ -75,7 +74,9 @@ export function useRC600MIDI() {
 
   function sendTempo(bpm: number) {
     // sendCC(RC600CC.TEMPO, mapMinMaxToACT(bpm, 40, 300));
-    sendCC(RC600CC.TEMPO, mapMinMaxToACT(bpm));
+    console.log("sendTempo", Math.round(((bpm - 40) / (300 - 40)) * 127));
+    //sendCC(RC600CC.TEMPO, mapMinMaxToACT(bpm));
+    sendCC(RC600CC.TEMPO, Math.round(((bpm - 40) / (300 - 40)) * 127));
   }
 
   function sendRhythmLevel(level: number) {
@@ -90,10 +91,6 @@ export function useRC600MIDI() {
     sendCC(RC600CC.RHYTHM_KIT, kitMap[kit] ?? 0);
   }
 
-  // function sendSwing(swing: number) {
-  //   sendCC(RC600CC.SWING, swing);
-  // }
-
   function triggerRhythmStartStop() {
     sendCC(RC600CC.RHYTHM_START_STOP, 127);
   }
@@ -103,7 +100,7 @@ export function useRC600MIDI() {
   }
 
   function updateTempo(coarse: number, fine: number) {
-    const finalTempo = coarse + fine;
+    // const finalTempo = coarse + fine;
 
     setRhythmConfig(prev => ({
       ...prev,
@@ -116,7 +113,7 @@ export function useRC600MIDI() {
     //   fineTempo: fine
     // });
 
-    sendTempo(finalTempo);
+    sendTempo(coarse + fine);
   }
 
   function randomizeRhythm(level: number = 100) {
@@ -130,7 +127,6 @@ export function useRC600MIDI() {
       beat: lockState.beat ? current.beat : beats[Math.floor(Math.random() * beats.length)],
       tempo: current.tempo,
       fineTempo: current.fineTempo,
-      /*swing: lockState.swing ? current.swing : Math.floor(Math.random() * 100),*/
       level: lockState.level ? current.level : level,
       startTrig: lockState.startTrig ? current.startTrig : "LOOP START",
       stopTrig: lockState.stopTrig ? current.stopTrig : "LOOP STOP"
@@ -144,7 +140,6 @@ export function useRC600MIDI() {
     sendTempo(config.tempo + config.fineTempo);
     sendRhythmKit(config.kit);
     sendVariation(config.variation);
-    //sendSwing(config.swing);
     // sendRhythmLevel(config.level);
     updateRhythmLevel(config.level);
   }
