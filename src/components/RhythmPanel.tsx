@@ -24,7 +24,7 @@ type DialControlProps = {
   max: number;
   step?: number;
   value: number;
-  onValueChange: (value: any) => void;
+  onDialValueChange: (value: any) => void;
   onChange: (config: RhythmConfig) => void;
   locks: RhythmLockState;
   renderCenter?: (v: any) => React.ReactNode;
@@ -43,7 +43,7 @@ type DialProps = {
   size?: number;
   label?: string;
   onChange: (v: number) => void;
-  onValueChange?: (value: any) => void;
+  onDialValueChange?: (value: any) => void;
   renderCenter?: (v: number) => React.ReactNode;
   lockKey?: RhythmLockKey;
   isLocked?: boolean;
@@ -66,13 +66,13 @@ const DialControl: React.FC<DialControlProps> = ({
   locks,
   toggleLock,
   onChange,
-  onValueChange,
+  onDialValueChange,
   className
 }) => {
   const [message, setMessage] = useState("");
   const dialValueChange = (newValue: any) => {
     setMessage(newValue);
-    onValueChange(newValue);
+    onDialValueChange(newValue);
   };
 
   const fieldFromLabel = () => {
@@ -113,7 +113,7 @@ const DialControl: React.FC<DialControlProps> = ({
         step={step}
         value={value}
         onChange={handleChange}
-        onValueChange={dialValueChange}
+        onDialValueChange={dialValueChange}
         renderCenter={renderCenter}
         isLocked={isLockedValue}
         lockKey={effectiveField}
@@ -125,28 +125,13 @@ const DialControl: React.FC<DialControlProps> = ({
   );
 };
 
-const Dial: React.FC<DialProps> = ({
-  value,
-  min,
-  max,
-  step = 1,
-  size = 120,
-  label,
-  onChange,
-  onValueChange,
-  renderCenter,
-  lockKey,
-  isLocked,
-  toggleLock,
-  className
-}) => {
+const Dial: React.FC<DialProps> = ({ value, min, max, step = 1, size = 120, label, onChange, onDialValueChange, renderCenter, lockKey, isLocked, toggleLock, className }) => {
   const ref = useRef<SVGSVGElement | null>(null);
   const draggingRef = useRef(false);
 
-  const startAngle = 210; // min at ~7 o'clock
-  const endAngle = 330; // max at ~5 o'clock
+  const startAngle = 150; // min at ~10 o'clock after rotation
+  const endAngle = 30; // max at ~2 o'clock after rotation
   const span = (endAngle - startAngle + 360) % 360 || 360;
-  const sweepFlag = 1;
 
   const valueToAngle = (v: number) => {
     const t = (v - min) / (max - min);
@@ -176,14 +161,14 @@ const Dial: React.FC<DialProps> = ({
   };
 
   useEffect(() => {
-    onValueChange?.(value);
+    onDialValueChange?.(value);
     // Cleanup is handled by SVG event handlers, no global listeners needed
     return () => {};
   }, []);
 
   const radius = size / 2;
-  const stroke = Math.max(10, Math.round(size * 0.12));
-  const innerR = radius - stroke - 4;
+  const stroke = Math.max(6, Math.round(size * 0.08));
+  const innerR = radius - stroke - 6;
   const angle = valueToAngle(value);
   const rad = (angle * Math.PI) / 180;
   const x = radius + Math.cos(rad) * innerR;
@@ -197,7 +182,7 @@ const Dial: React.FC<DialProps> = ({
     const x2 = radius + Math.cos(endRad) * innerR;
     const y2 = radius + Math.sin(endRad) * innerR;
     const large = span > 180 ? 1 : 0;
-    return `M ${x1} ${y1} A ${innerR} ${innerR} 0 ${large} ${sweepFlag} ${x2} ${y2}`;
+    return `M ${x1} ${y1} A ${innerR} ${innerR} 0 ${large} 1 ${x2} ${y2}`;
   };
 
   const progressPath = () => {
@@ -210,11 +195,11 @@ const Dial: React.FC<DialProps> = ({
     const x2 = radius + Math.cos(angRad) * innerR;
     const y2 = radius + Math.sin(angRad) * innerR;
     const large = ((span * t) > 180) ? 1 : 0;
-    return `M ${x1} ${y1} A ${innerR} ${innerR} 0 ${large} ${sweepFlag} ${x2} ${y2}`;
+    return `M ${x1} ${y1} A ${innerR} ${innerR} 0 ${large} 1 ${x2} ${y2}`;
   };
 
   const renderTicks = () => {
-    const tickLength = Math.max(10, stroke * 0.8);
+    const tickLength = Math.max(6, stroke);
     const outerR = radius - stroke / 2;
     const tickInnerR = outerR - tickLength;
 
@@ -233,23 +218,24 @@ const Dial: React.FC<DialProps> = ({
 
     return (
       <>
-        <line x1={x1Start} y1={y1Start} x2={x2Start} y2={y2Start} stroke={isLocked ? "red" : "#6ef087"} strokeWidth={3} strokeLinecap="round" />
-        <line x1={x1End} y1={y1End} x2={x2End} y2={y2End} stroke={isLocked ? "red" : "#f4f36a"} strokeWidth={3} strokeLinecap="round" />
+        <line x1={x1Start} y1={y1Start} x2={x2Start} y2={y2Start} stroke={isLocked ? "red" : "#0ee827"} strokeWidth={2} />
+        <line x1={x1End} y1={y1End} x2={x2End} y2={y2End} stroke={isLocked ? "red" : "#dad00a"} strokeWidth={2} />
       </>
     );
   };
 
   const handleWheel = (event: React.WheelEvent<SVGSVGElement>) => {
     if ((!lockKey || lockKey.trim() === "") || !toggleLock) return;
+    const e = event as unknown as WheelEvent;
     let newValue = value;
-    if (event.deltaY < 0) {
+    if (e.deltaY < 0) {
       newValue = Math.min(max, value + step);
       onChange(newValue);
-      event.preventDefault();
-    } else if (event.deltaY > 0) {
+      e.preventDefault();
+    } else if (e.deltaY > 0) {
       newValue = Math.max(min, value - step);
       onChange(newValue);
-      event.preventDefault();
+      e.preventDefault();
     }
   };
 
@@ -317,14 +303,14 @@ const Dial: React.FC<DialProps> = ({
           strokeWidth={0}
           fill="none"
         />
-        <path d={arcPath()} stroke="#333" strokeWidth={stroke} fill="none" strokeLinecap="round" />
+        <path d={arcPath()} stroke="#444" strokeWidth={stroke} fill="none" strokeLinecap="round" />
         <path d={progressPath()} stroke={isLocked ? "red" : "#2296f3"} strokeWidth={stroke} fill="none" strokeLinecap="round" />
         <circle cx={x} cy={y} r={stroke * 0.9} fill={isLocked ? "red" : "#2296f3"} stroke="#111" strokeWidth={2} />
         {renderTicks()}
       </svg>
-      <div className="text" style={{ marginTop: 8, fontSize: 12, textAlign: "center" }}>
-        <div className="label" style={{ fontWeight: 700, letterSpacing: 0.5 }}>{label}</div>
-        <div className="value" style={{ fontSize: 12, opacity: 0.9 }}>{renderCenter ? renderCenter(value) : value}</div>
+      <div className="text" style={{ marginTop: 6, fontSize: 12 }}>
+        <div className="label" style={{ fontWeight: 600 }}>{label}</div>
+        <div className="value" style={{ fontSize: 11 }}>{renderCenter ? renderCenter(value) : value}</div>
       </div>
     </div>
   );
@@ -356,7 +342,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({ config, locks, toggleL
             max={RhythmKits.length - 1}
             step={1}
             value={Math.max(0, RhythmKits.indexOf(config.kit))}
-            onValueChange={(value) => console.log(value)}
+            onDialValueChange={(value) => console.log(value)}
             onChange={onChange}
             locks={locks}
             renderCenter={(v) => RhythmKits[Math.round(v)]}
@@ -401,7 +387,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({ config, locks, toggleL
             max={127}
             step={1}
             value={config.level}
-            onValueChange={(value) => console.log(value)}
+            onDialValueChange={(value) => console.log(value)}
             onChange={onChange}
             locks={locks}
             renderCenter={(v) => Math.round(v)}
@@ -445,7 +431,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({ config, locks, toggleL
             max={300}
             step={1}
             value={config.tempo}
-            onValueChange={(value) => console.log(value)}
+            onDialValueChange={(value) => console.log(value)}
             onChange={onChange}
             locks={locks}
             renderCenter={(v) => Math.round(v)}
@@ -469,7 +455,7 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({ config, locks, toggleL
             min={0}
             max={9}
             value={config.fineTempo}
-            onValueChange={(value) => console.log(value)}
+            onDialValueChange={(value) => console.log(value)}
             onChange={onChange}
             locks={locks}
             renderCenter={(v) => Math.round(v)}
@@ -546,3 +532,8 @@ export const RhythmPanel: React.FC<RhythmPanelProps> = ({ config, locks, toggleL
     </div>
   );
 }
+
+function onDialValueChange(value: number) {
+  throw new Error("Function not implemented.");
+}
+
