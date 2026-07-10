@@ -25,11 +25,11 @@ code {
   align-items: center;
 }
 
-.rhythm-panel > div {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: auto;
-  grid-template-rows: auto;
+.rhythm-panel .dial-controls-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
   width: 100%;
 }
 
@@ -38,21 +38,16 @@ code {
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
+  width: auto;
 }
 
-.rhythm-panel .control-group:nth-child(1),
-.rhythm-panel .control-group:nth-child(2),
-.rhythm-panel .control-group:nth-child(3) {
-  margin-top: 0;
-}
-
-.rhythm-panel > div > div:last-child {
-  align-items: center;
+.rhythm-panel .control-actions {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
 }
 
 .rhythm-panel .control-group > label:first-child {
@@ -66,13 +61,27 @@ code {
   justify-content: center;
 }
 
+.rhythm-panel .dial-controls-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
+}
+
+.rhythm-panel .dial-controls-wrap .control-group {
+  min-width: 140px;
+  max-width: 220px;
+  width: 100%;
+}
+
 .rhythm-panel .tempo-wrap {
   position: relative;
   width: 120px;
   height: 120px;
 }
 
-.rhythm-panel .tempo-wrap > div {
+.rhythm-panel .control-group.tempo-wrap > div {
   height: 100%;
   left: 0;
   position: absolute;
@@ -80,13 +89,15 @@ code {
   width: 100%;
 }
 
-.rhythm-panel .tempo-wrap > .tempo-dial-wrap {
+.rhythm-panel .control-group.tempo-wrap > .tempo-dial-wrap {
+  display: block;
   position: absolute;
   left: 0;
   top: 0;
 }
 
-.rhythm-panel .tempo-wrap > .fine-tempo-dial-wrap {
+.rhythm-panel .control-group.tempo-wrap > .fine-tempo-dial-wrap {
+  display: block;
   clip-path: circle(38px at 50% 50%);
   height: 90px;
   left: 15px;
@@ -198,24 +209,40 @@ code {
 }
 
 .dial {
-  display: grid;
-  gap: 0;
-  grid-template-areas: "dial";
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
-  justify-items: center;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 120px;
 }
 
-.dial > svg, .dial > .text {
+.dial > svg {
   display: block;
-  height: auto;
-  max-height: 100%;
-  max-width: 100%;
-  grid-area: dial;
-  margin: 0 auto;
-  padding: 0;
   width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.dial > .text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: auto;
+  margin: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
 }
 
 .text .label {
